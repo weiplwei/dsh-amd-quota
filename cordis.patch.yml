@@ -1,0 +1,18 @@
+# dsh-amd-quota bundle patch: mount the AMD quota button.
+#
+# The row's config is optional — every field below has a default, and the
+# plugin also accepts environment variables for the same values. Priority is
+# row config > environment variable > default.
+#
+#   probeModel       DSH_AMD_QUOTA_PROBE_MODEL       Gemma-4-31B-IT
+#   cnKeyRef         DSH_AMD_QUOTA_CN_KEY_REF        AMD_API_KEY
+#   intlKeyRef       DSH_AMD_QUOTA_INTL_KEY_REF      AMDLAB_API_KEY
+#   cnTimeoutMs      DSH_AMD_QUOTA_CN_TIMEOUT_MS     15000
+#   intlTimeoutMs    DSH_AMD_QUOTA_INTL_TIMEOUT_MS   30000
+#
+# The key refs are credential names, not secrets. The plugin resolves them
+# through the credentials file under the DSH home directory (or process.env),
+# so nothing here needs to hold a key value.
+- insert:
+    - id: amd-quota
+      name: dsh-amd-quota

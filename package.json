@@ -1,0 +1,73 @@
+{
+  "name": "dsh-amd-quota",
+  "version": "1.0.0",
+  "description": "AMD API quota button for the dsh web GUI: shows both the China Radeon Cloud daily quota (free GET /v1/usage via a host-side proxy) and the international Token Lab budget (cached, refreshed on demand through a minimal max_tokens=1 probe).",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "author": "weiplwei",
+  "private": false,
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "quota",
+    "amd",
+    "token-lab",
+    "radeon-cloud"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/weiplwei/dsh-amd-quota.git"
+  },
+  "homepage": "https://github.com/weiplwei/dsh-amd-quota#readme",
+  "bugs": {
+    "url": "https://github.com/weiplwei/dsh-amd-quota/issues"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "lib",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0-rc <5",
+    "dsh-client-ui-slots": ">=0.0.1-rc <2",
+    "dsh-host-webserver": ">=0.0.1-rc <2"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "dsh-client-ui-slots": {
+      "optional": true
+    },
+    "dsh-host-webserver": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "react-dom"
+      ],
+      "platform": "web"
+    }
+  }
+}

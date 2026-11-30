@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AMD quota",
+    "description": "Shows the remaining AMD API quota next to the conversation input box. The China Radeon Cloud side calls the free GET /v1/usage endpoint, so today's dollar limit is always live. The international Token Lab side has no balance endpoint at all — the budget only appears in x-ratelimit headers on a successful inference — so the panel shows the last cached reading and sends one max_tokens=1 probe (about 0.000001 pt) only when you press Refresh. Keys are read from AMD_API_KEY and AMDLAB_API_KEY; DSH_AMD_QUOTA_* environment variables override the ref names, probe model, and timeouts. Every request runs host-side, so the keys never reach the browser."
+  }
+}

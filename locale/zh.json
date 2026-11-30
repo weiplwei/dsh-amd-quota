@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AMD 额度",
+    "description": "在对话输入框右侧显示 AMD API 的剩余额度：国内版 Radeon Cloud 走免费的 GET /v1/usage 实时查询今日美元上限；国际版 Token Lab 因为官方没有余额端点，改为读取推理响应里的 x-ratelimit 预算头，默认只显示上次结果，点面板里的「刷新」才发一次 max_tokens=1 的探测（约 0.000001 pt）。凭据取自 AMD_API_KEY 与 AMDLAB_API_KEY，也可用 DSH_AMD_QUOTA_* 环境变量改键名、探测模型与超时；查询全部在 Host 侧代理，key 不进浏览器。"
+  }
+}

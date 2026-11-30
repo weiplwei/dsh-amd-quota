@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.tgz
+
+# DSH 运行期缓存（插件自身不写仓库内，这里只是兜底）
+.amd-quota-intl-cache.json
+.credentials.yaml
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 本地临时文件
+*.SCRATCH
+*.log
