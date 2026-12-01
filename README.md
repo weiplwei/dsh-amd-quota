@@ -35,6 +35,10 @@ x-ratelimit-remaining-user-rpm: 15
 
 实测单次探针约 `1e-6 pt`：5 pt 额度大约能刷 100 万次，成本可忽略，但仍然只在你想知道的时候才花。
 
+点 💰 后的额度面板：
+
+![AMD 额度面板](docs/panel.png)
+
 ## 安装
 
 插件是标准的 DSH bundle，包内有 `cordis.patch.yml`，`dsh.bundle.patch` 指向它。
@@ -188,6 +192,10 @@ Reading the number requires actually sending a request. So "free" and "billed" a
 - `POST /amd-quota/usage/intl` → only called by the panel's Refresh button. Sends one `max_tokens=1` probe (default model `Gemma-4-31B-IT`, the cheapest), parses the headers and writes the cache.
 
 Measured probe cost: about `1e-6 pt`. A 5 pt budget is roughly a million refreshes — negligible, but still spent only when you ask.
+
+The quota panel after clicking 💰:
+
+![AMD quota panel](docs/panel.png)
 
 ## Install
 
