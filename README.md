@@ -2,6 +2,8 @@
 
 一个 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：在对话输入框右侧放一个 💰 按钮，一键查看 **AMD API 额度**。
 
+![输入框上的 💰 按钮](docs/composer-row.png)
+
 同时覆盖两套 API：
 
 | 区块 | 服务 | 查询方式 | 是否消耗额度 |
@@ -156,3 +158,98 @@ refs:
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。
+
+English version below / 英文版在下面
+
+---
+
+# dsh-amd-quota (English)
+
+A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin: a 💰 button on the right side of the chat composer — one click to check your **AMD API quota**.
+
+![The 💰 button on the composer](docs/composer-row.png)
+
+Covers two APIs at once:
+
+| Section | Service | How it queries | Costs quota? |
+| --- | --- | --- | --- |
+| China · today | Radeon Cloud (Token Factory) | `GET /v1/usage` | No — free and live |
+| International · balance | Token Lab (`api.tokenlab.amd.com`) | Reads `x-ratelimit-*` headers from an inference response, cached + manual refresh | Yes, ~`1e-6 pt` per refresh |
+
+## Why the two editions differ
+
+The China Token Factory has a proper usage endpoint: one GET returns today's used, remaining, limit, request count, token count and reset time — **no quota consumed**, so the panel always shows live numbers.
+
+The international Token Lab has no balance endpoint at all. `/v1/usage`, `/v1/credits`, `/v1/balance`, `/v1/quota`, `/v1/me`, `/v1/key` are all 404; the server only implements inference paths. The only place your balance appears is in the headers of a **successful inference** (see the sample headers above).
+
+Reading the number requires actually sending a request. So "free" and "billed" are split into two routes — **a structural guarantee, not a wording promise**:
+
+- `GET /amd-quota/usage` → cache read + free China lookup. Never costs international quota.
+- `POST /amd-quota/usage/intl` → only called by the panel's Refresh button. Sends one `max_tokens=1` probe (default model `Gemma-4-31B-IT`, the cheapest), parses the headers and writes the cache.
+
+Measured probe cost: about `1e-6 pt`. A 5 pt budget is roughly a million refreshes — negligible, but still spent only when you ask.
+
+## Install
+
+Open **Plugins** in DSH (sidebar **Settings** → **Plugins**), click **Add plugin**, paste the repo URL or a local path, restart DSH, refresh the web page. Or from the command line:
+
+```bash
+dsh plugin --profile <profile> add https://github.com/weiplwei/dsh-amd-quota
+```
+
+Note: the `desktop` profile is owned exclusively by the Electron app; use the GUI for it.
+
+## Credentials
+
+Two credential refs, by default `AMD_API_KEY` (China) and `AMDLAB_API_KEY` (international), resolved from `$DSH_HOME/.credentials.yaml` (or `~/.dsh/.credentials.yaml`):
+
+```yaml
+refs:
+  AMD_API_KEY: "sk-..."
+  AMDLAB_API_KEY: "tl-..."
+```
+
+Environment variables with the same names also work. Keys are used only on the Host side — never sent to the browser, never logged.
+
+## Configuration
+
+Everything is optional. Priority: inline config → `DSH_AMD_QUOTA_*` env vars → defaults.
+
+| Inline field | Env var | Default | Meaning |
+| --- | --- | --- | --- |
+| `probeModel` | `DSH_AMD_QUOTA_PROBE_MODEL` | `Gemma-4-31B-IT` | Probe model, cheaper is better |
+| `cnKeyRef` | `DSH_AMD_QUOTA_CN_KEY_REF` | `AMD_API_KEY` | China credential ref |
+| `intlKeyRef` | `DSH_AMD_QUOTA_INTL_KEY_REF` | `AMDLAB_API_KEY` | International credential ref |
+| `cnTimeoutMs` | `DSH_AMD_QUOTA_CN_TIMEOUT_MS` | `15000` | China request timeout (ms) |
+| `intlTimeoutMs` | `DSH_AMD_QUOTA_INTL_TIMEOUT_MS` | `30000` | International probe timeout (ms) |
+
+## What the panel shows
+
+China: remaining today (large, color-coded by usage: < 60% green / 60–85% amber / > 85% red), a remaining-percentage bar, used/limit, requests & RPM, tokens, reset time (Beijing time).
+
+International: remaining pt (same color coding), a bar, used/total, expiry date & days left, RPM left this minute, "updated …" relative time that ticks every 30 s while open.
+
+Interaction: click 💰 to open; click the overlay or ✕ to close; `Esc` closes and returns focus to the button; while refreshing, old numbers stay visible but dimmed (never replaced by a spinner); failures offer retry.
+
+Styling uses only the host's `--dsw-alias-*` theme tokens — dark/light follows DSH settings. No `@deepseek-ai/dsh-client-*` imports.
+
+## Data flow
+
+- Both keys are used only on the Host side; the browser never sees them.
+- The international reading is cached at `$DSH_HOME/.amd-quota-intl-cache.json` (numbers and timestamps only, no key).
+- Apart from the two official AMD domains, the plugin makes no other network requests. No telemetry.
+
+## Known limitations
+
+- The international number is from the **last refresh**, not this second. Refresh to update (costs one probe).
+- The probe goes through `chat/completions`, so it also counts against RPM; tight rate limits may hit 429 first.
+- Failed requests (401/404/429) carry **no** quota headers, so the plugin reports an error instead of showing 0 — deliberate: unknown, not empty.
+- Expiry comes from `x-ratelimit-reset-user-budget-usd` (Unix seconds), rendered in Beijing time. The clock starts when the key is created and does not pause.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
